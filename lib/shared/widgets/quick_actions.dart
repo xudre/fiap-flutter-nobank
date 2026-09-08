@@ -32,13 +32,18 @@ class QuickActions extends StatelessWidget {
             for (final action in _actions)
               SizedBox(
                 width: width,
-                height: 88,
-                child: FilledButton.tonalIcon(
-                  onPressed: () => _showMessage(context, action.label),
-                  icon: Icon(action.icon),
-                  label: Text(action.label),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 88),
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => _showMessage(context, action.label),
+                    icon: Icon(action.icon),
+                    label: Text(action.label),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 20,
+                      ),
+                    ),
                   ),
                 ),
               ),

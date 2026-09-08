@@ -59,4 +59,16 @@ void main() {
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     semantics.dispose();
   });
+
+  testWidgets('mantém a Home utilizável com texto ampliado', (tester) async {
+    await setViewport(tester, size: const Size(430, 1200));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(const NoBankApp());
+
+    expect(find.text('Boa tarde, Marina'), findsOneWidget);
+    expect(find.text('Cartões'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

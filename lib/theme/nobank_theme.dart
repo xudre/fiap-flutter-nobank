@@ -12,10 +12,7 @@ abstract final class NoBankTheme {
       seedColor: _seedColor,
       brightness: brightness,
     );
-    final base = ThemeData.from(
-      colorScheme: colorScheme,
-      useMaterial3: true,
-    );
+    final base = ThemeData.from(colorScheme: colorScheme, useMaterial3: true);
 
     return base.copyWith(
       scaffoldBackgroundColor: colorScheme.surface,

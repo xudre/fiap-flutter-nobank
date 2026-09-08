@@ -1,17 +1,28 @@
-# nobank_app
+# NoBank
 
-Aplicativo didático do banco digital simulado NoBank.
+Aplicativo Flutter de apoio à disciplina Desenvolvimento Mobile com Flutter.
+O NoBank simula a interface de um banco digital e não realiza transações
+financeiras reais.
 
-## Getting Started
+## Pré-requisitos
 
-This project is a starting point for a Flutter application.
+- Flutter 3.44.9 ou versão compatível
+- Google Chrome ou Microsoft Edge
 
-A few resources to get you started if this is your first Flutter project:
+## Execução no navegador
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```text
+flutter pub get
+flutter run -d chrome
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Nesta etapa do curso, o projeto contém apenas a plataforma web. A geração das
+estruturas para Android e iOS será tratada no capítulo 8.
+
+## Verificações
+
+```text
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```

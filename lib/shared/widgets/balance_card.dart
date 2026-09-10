@@ -3,34 +3,25 @@ import 'package:flutter/material.dart';
 import '../../theme/nobank_tokens.dart';
 import '../../utils/currency_formatter.dart';
 
-class BalanceCard extends StatefulWidget {
+class BalanceCard extends StatelessWidget {
   const BalanceCard({
     super.key,
     required this.balance,
     required this.onOpenTransactions,
+    required this.showBalance,
+    required this.onToggleBalance,
   });
 
   final double balance;
   final VoidCallback onOpenTransactions;
-
-  @override
-  State<BalanceCard> createState() => _BalanceCardState();
-}
-
-class _BalanceCardState extends State<BalanceCard> {
-  bool _showBalance = true;
-
-  void _toggleBalance() {
-    setState(() {
-      _showBalance = !_showBalance;
-    });
-  }
+  final bool showBalance;
+  final VoidCallback onToggleBalance;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final formattedBalance = formatCurrency(widget.balance);
+    final formattedBalance = formatCurrency(balance);
     final amountParts = formattedBalance.replaceFirst('R\$ ', '').split(',');
 
     return Container(
@@ -74,14 +65,14 @@ class _BalanceCardState extends State<BalanceCard> {
                       ),
                     ),
                     IconButton(
-                      onPressed: _toggleBalance,
-                      tooltip: _showBalance ? 'Ocultar saldo' : 'Exibir saldo',
+                      onPressed: onToggleBalance,
+                      tooltip: showBalance ? 'Ocultar saldo' : 'Exibir saldo',
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         side: BorderSide.none,
                       ),
                       icon: Icon(
-                        _showBalance
+                        showBalance
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                         size: 20,
@@ -90,12 +81,12 @@ class _BalanceCardState extends State<BalanceCard> {
                   ],
                 ),
                 Semantics(
-                  label: _showBalance
+                  label: showBalance
                       ? 'Saldo disponível de $formattedBalance'
                       : 'Saldo disponível oculto',
                   liveRegion: true,
                   excludeSemantics: true,
-                  child: _showBalance
+                  child: showBalance
                       ? RichText(
                           textScaler: MediaQuery.textScalerOf(context),
                           text: TextSpan(
@@ -132,7 +123,7 @@ class _BalanceCardState extends State<BalanceCard> {
                 ),
                 const SizedBox(height: 2),
                 TextButton(
-                  onPressed: widget.onOpenTransactions,
+                  onPressed: onOpenTransactions,
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(48, 48),

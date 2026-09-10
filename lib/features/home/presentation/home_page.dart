@@ -8,9 +8,18 @@ import '../../../shared/widgets/virtual_card.dart';
 import '../../../theme/nobank_tokens.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.onOpenTransactions});
+  const HomePage({
+    super.key,
+    required this.onOpenTransactions,
+    required this.onOpenPix,
+    required this.showBalance,
+    required this.onToggleBalance,
+  });
 
   final VoidCallback onOpenTransactions;
+  final VoidCallback onOpenPix;
+  final bool showBalance;
+  final VoidCallback onToggleBalance;
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +51,19 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 28),
                   if (isWide)
-                    _WideOverview(onOpenTransactions: onOpenTransactions)
+                    _WideOverview(
+                      onOpenTransactions: onOpenTransactions,
+                      onOpenPix: onOpenPix,
+                      showBalance: showBalance,
+                      onToggleBalance: onToggleBalance,
+                    )
                   else
-                    _NarrowOverview(onOpenTransactions: onOpenTransactions),
+                    _NarrowOverview(
+                      onOpenTransactions: onOpenTransactions,
+                      onOpenPix: onOpenPix,
+                      showBalance: showBalance,
+                      onToggleBalance: onToggleBalance,
+                    ),
                   const SizedBox(height: 36),
                   _SectionHeader(
                     title: 'Últimas movimentações',
@@ -76,20 +95,33 @@ class HomePage extends StatelessWidget {
 }
 
 class _NarrowOverview extends StatelessWidget {
-  const _NarrowOverview({required this.onOpenTransactions});
+  const _NarrowOverview({
+    required this.onOpenTransactions,
+    required this.onOpenPix,
+    required this.showBalance,
+    required this.onToggleBalance,
+  });
 
   final VoidCallback onOpenTransactions;
+  final VoidCallback onOpenPix;
+  final bool showBalance;
+  final VoidCallback onToggleBalance;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        BalanceCard(balance: 6532.17, onOpenTransactions: onOpenTransactions),
+        BalanceCard(
+          balance: 6532.17,
+          onOpenTransactions: onOpenTransactions,
+          showBalance: showBalance,
+          onToggleBalance: onToggleBalance,
+        ),
         const SizedBox(height: 28),
         const _SectionHeader(title: 'Acesso rápido'),
         const SizedBox(height: 14),
-        const QuickActions(),
+        QuickActions(onPixPressed: onOpenPix),
         const SizedBox(height: 34),
         const _SectionHeader(title: 'Meu cartão'),
         const SizedBox(height: 14),
@@ -100,9 +132,17 @@ class _NarrowOverview extends StatelessWidget {
 }
 
 class _WideOverview extends StatelessWidget {
-  const _WideOverview({required this.onOpenTransactions});
+  const _WideOverview({
+    required this.onOpenTransactions,
+    required this.onOpenPix,
+    required this.showBalance,
+    required this.onToggleBalance,
+  });
 
   final VoidCallback onOpenTransactions;
+  final VoidCallback onOpenPix;
+  final bool showBalance;
+  final VoidCallback onToggleBalance;
 
   @override
   Widget build(BuildContext context) {
@@ -119,11 +159,13 @@ class _WideOverview extends StatelessWidget {
               BalanceCard(
                 balance: 6532.17,
                 onOpenTransactions: onOpenTransactions,
+                showBalance: showBalance,
+                onToggleBalance: onToggleBalance,
               ),
               const SizedBox(height: 28),
               const _SectionHeader(title: 'Acesso rápido'),
               const SizedBox(height: 14),
-              const QuickActions(),
+              QuickActions(onPixPressed: onOpenPix),
             ],
           ),
         ),

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../theme/nobank_tokens.dart';
 
 class QuickActions extends StatelessWidget {
-  const QuickActions({super.key});
+  const QuickActions({super.key, required this.onPixPressed});
+
+  final VoidCallback onPixPressed;
 
   static const _actions = <({IconData icon, String label})>[
     (icon: Icons.pix, label: 'Pix'),
@@ -44,8 +46,9 @@ class QuickActions extends StatelessWidget {
                     icon: _actions[index].icon,
                     label: _actions[index].label,
                     isPrimary: index == 0,
-                    onPressed: () =>
-                        _showMessage(context, _actions[index].label),
+                    onPressed: index == 0
+                        ? onPixPressed
+                        : () => _showMessage(context, _actions[index].label),
                   ),
                 ),
             ],

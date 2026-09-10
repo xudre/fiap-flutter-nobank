@@ -17,7 +17,12 @@ class NoBankBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final navigationIndex = selectedIndex == 0 ? 0 : 2;
+    final navigationIndex = switch (selectedIndex) {
+      0 => 0,
+      1 => 1,
+      2 => 3,
+      _ => 4,
+    };
 
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(14, 8, 14, 12),
@@ -41,11 +46,16 @@ class NoBankBottomNavigation extends StatelessWidget {
                 child: BottomNavigationBar(
                   currentIndex: navigationIndex,
                   onTap: (index) {
-                    if (index == 1) {
+                    if (index == 2) {
                       onPixPressed();
                       return;
                     }
-                    onDestinationSelected(index == 0 ? 0 : 1);
+                    onDestinationSelected(switch (index) {
+                      0 => 0,
+                      1 => 1,
+                      3 => 2,
+                      _ => 3,
+                    });
                   },
                   items: const [
                     BottomNavigationBarItem(
@@ -54,13 +64,23 @@ class NoBankBottomNavigation extends StatelessWidget {
                       label: 'Início',
                     ),
                     BottomNavigationBarItem(
+                      icon: Icon(Icons.receipt_long_outlined),
+                      activeIcon: Icon(Icons.receipt_long_rounded),
+                      label: 'Extrato',
+                    ),
+                    BottomNavigationBarItem(
                       icon: SizedBox(width: 54, height: 24),
                       label: 'Pix',
                     ),
                     BottomNavigationBarItem(
-                      icon: Icon(Icons.receipt_long_outlined),
-                      activeIcon: Icon(Icons.receipt_long_rounded),
-                      label: 'Extrato',
+                      icon: Icon(Icons.credit_card_outlined),
+                      activeIcon: Icon(Icons.credit_card_rounded),
+                      label: 'Cartões',
+                    ),
+                    BottomNavigationBarItem(
+                      icon: Icon(Icons.person_outline_rounded),
+                      activeIcon: Icon(Icons.person_rounded),
+                      label: 'Perfil',
                     ),
                   ],
                 ),

@@ -10,24 +10,26 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
   }
 
-  testWidgets('usa navegação lateral em uma janela larga', (tester) async {
+  testWidgets('mantém a navegação inferior em uma janela larga', (
+    tester,
+  ) async {
     await setViewport(tester, size: const Size(1200, 900));
     await tester.pumpWidget(const NoBankApp());
 
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(BottomNavigationBar), findsOneWidget);
     expect(find.text('Boa tarde, Marina'), findsOneWidget);
+    expect(find.text('Meu cartão'), findsOneWidget);
   });
 
-  testWidgets('usa navegação inferior e permite ocultar o saldo', (
-    tester,
-  ) async {
-    await setViewport(tester, size: const Size(430, 900));
+  testWidgets('permite ocultar e exibir o saldo', (tester) async {
+    await setViewport(tester, size: const Size(430, 1000));
     await tester.pumpWidget(const NoBankApp());
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
-    expect(find.text('R\$ 6.532,17'), findsOneWidget);
+    expect(find.byType(BottomNavigationBar), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Saldo disponível de R\$ 6.532,17'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('Ocultar saldo'));
     await tester.pump();
@@ -36,21 +38,50 @@ void main() {
     expect(find.byTooltip('Exibir saldo'), findsOneWidget);
   });
 
-  testWidgets('abre o extrato pela ação da página inicial', (tester) async {
-    await setViewport(tester, size: const Size(430, 900));
+  testWidgets('protege e revela os dados demonstrativos do cartão', (
+    tester,
+  ) async {
+    await setViewport(tester, size: const Size(430, 1100));
     await tester.pumpWidget(const NoBankApp());
 
-    await tester.tap(find.text('Ver extrato'));
+    expect(find.text('•••• •••• •••• 4519'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Exibir dados do cartão'));
     await tester.pump();
 
-    expect(find.text('Conta de internet'), findsOneWidget);
+    expect(find.text('5421 8204 7346 4519'), findsOneWidget);
+    expect(find.byTooltip('Ocultar dados do cartão'), findsOneWidget);
+  });
+
+  testWidgets('abre o extrato pelo card de saldo', (tester) async {
+    await setViewport(tester, size: const Size(430, 1000));
+    await tester.pumpWidget(const NoBankApp());
+
+    await tester.tap(find.text('Ver extrato →'));
+    await tester.pump();
+
+    expect(find.text('Movimentações recentes da conta.'), findsOneWidget);
     expect(find.text('Farmácia Central'), findsOneWidget);
+  });
+
+  testWidgets('alterna entre os temas claro e escuro', (tester) async {
+    await setViewport(tester, size: const Size(430, 1000));
+    await tester.pumpWidget(const NoBankApp());
+
+    final lightMaterial = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(lightMaterial.themeMode, ThemeMode.light);
+
+    await tester.tap(find.byTooltip('Usar tema escuro'));
+    await tester.pump();
+
+    final darkMaterial = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(darkMaterial.themeMode, ThemeMode.dark);
   });
 
   testWidgets('atende às diretrizes automatizadas de acessibilidade', (
     tester,
   ) async {
-    await setViewport(tester, size: const Size(430, 900));
+    await setViewport(tester, size: const Size(430, 1100));
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(const NoBankApp());
 
@@ -61,7 +92,7 @@ void main() {
   });
 
   testWidgets('mantém a Home utilizável com texto ampliado', (tester) async {
-    await setViewport(tester, size: const Size(430, 1200));
+    await setViewport(tester, size: const Size(430, 1500));
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 

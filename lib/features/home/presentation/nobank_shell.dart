@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/widgets/nobank_bottom_navigation.dart';
+import '../../../shared/widgets/nobank_logo.dart';
 import '../../transactions/presentation/transactions_page.dart';
 import 'home_page.dart';
 
@@ -18,7 +20,6 @@ class NoBankShell extends StatefulWidget {
 }
 
 class _NoBankShellState extends State<NoBankShell> {
-  static const _wideLayoutBreakpoint = 800.0;
   int _selectedIndex = 0;
 
   void _selectDestination(int index) {
@@ -27,70 +28,53 @@ class _NoBankShellState extends State<NoBankShell> {
     });
   }
 
+  void _showPixMessage() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Pix disponível para demonstração da interface.'),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final destinations = const [
-      NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Início'),
-      NavigationDestination(
-        icon: Icon(Icons.receipt_long_outlined),
-        label: 'Extrato',
-      ),
+    final pages = [
+      HomePage(onOpenTransactions: () => _selectDestination(1)),
+      const TransactionsPage(),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final useWideLayout = constraints.maxWidth >= _wideLayoutBreakpoint;
-        final pages = [
-          HomePage(onOpenTransactions: () => _selectDestination(1)),
-          const TransactionsPage(),
-        ];
-
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text('NoBank'),
-            actions: [
-              IconButton(
-                onPressed: widget.onToggleTheme,
-                tooltip: widget.isDarkMode
-                    ? 'Usar tema claro'
-                    : 'Usar tema escuro',
-                icon: Icon(
-                  widget.isDarkMode ? Icons.light_mode : Icons.dark_mode,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
+    return Scaffold(
+      extendBody: true,
+      appBar: AppBar(
+        title: const NoBankLogo(),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            tooltip: 'Notificações',
+            icon: const Icon(Icons.notifications_none_rounded, size: 20),
           ),
-          body: Row(
-            children: [
-              if (useWideLayout)
-                NavigationRail(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: _selectDestination,
-                  labelType: NavigationRailLabelType.all,
-                  destinations: [
-                    for (final destination in destinations)
-                      NavigationRailDestination(
-                        icon: destination.icon,
-                        selectedIcon: destination.selectedIcon,
-                        label: Text(destination.label),
-                      ),
-                  ],
-                ),
-              Expanded(
-                child: IndexedStack(index: _selectedIndex, children: pages),
-              ),
-            ],
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: widget.onToggleTheme,
+            tooltip: widget.isDarkMode ? 'Usar tema claro' : 'Usar tema escuro',
+            icon: Icon(
+              widget.isDarkMode
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+              size: 20,
+            ),
           ),
-          bottomNavigationBar: useWideLayout
-              ? null
-              : NavigationBar(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: _selectDestination,
-                  destinations: destinations,
-                ),
-        );
-      },
+          const SizedBox(width: 20),
+        ],
+      ),
+      body: IndexedStack(index: _selectedIndex, children: pages),
+      bottomNavigationBar: NoBankBottomNavigation(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _selectDestination,
+        onPixPressed: _showPixMessage,
+      ),
     );
   }
 }

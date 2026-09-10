@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/bank_transaction.dart';
 import '../../../shared/widgets/transaction_tile.dart';
+import '../../../theme/nobank_tokens.dart';
 
 class TransactionsPage extends StatelessWidget {
   const TransactionsPage({super.key});
@@ -15,25 +16,40 @@ class TransactionsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-              child: Text(
-                'Extrato',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Extrato',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Movimentações recentes da conta.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-                itemCount: sampleTransactions.length,
-                itemBuilder: (context, index) => Card(
-                  child: TransactionTile(
-                    transaction: sampleTransactions[index],
+              child: Scrollbar(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 128),
+                  itemCount: sampleTransactions.length,
+                  itemBuilder: (context, index) => ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: NoBankTokens.maxContentWidth,
+                    ),
+                    child: TransactionTile(
+                      transaction: sampleTransactions[index],
+                    ),
                   ),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 10),
                 ),
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: 10),
               ),
             ),
           ],

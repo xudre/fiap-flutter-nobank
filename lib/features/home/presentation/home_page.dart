@@ -4,6 +4,8 @@ import '../../../models/bank_transaction.dart';
 import '../../../shared/widgets/balance_card.dart';
 import '../../../shared/widgets/quick_actions.dart';
 import '../../../shared/widgets/transaction_tile.dart';
+import '../../../shared/widgets/virtual_card.dart';
+import '../../../theme/nobank_tokens.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.onOpenTransactions});
@@ -13,82 +15,59 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 128),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Boa tarde, Marina',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Acompanhe sua conta e acesse os serviços mais usados.',
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 24),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  if (constraints.maxWidth < 760) {
-                    return const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        BalanceCard(balance: 6532.17),
-                        SizedBox(height: 24),
-                        _SectionTitle('Acesso rápido'),
-                        SizedBox(height: 12),
-                        QuickActions(),
-                      ],
-                    );
-                  }
+          constraints: const BoxConstraints(
+            maxWidth: NoBankTokens.maxContentWidth,
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide =
+                  constraints.maxWidth >= NoBankTokens.wideLayoutBreakpoint;
 
-                  return const Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: BalanceCard(balance: 6532.17)),
-                      SizedBox(width: 24),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _SectionTitle('Acesso rápido'),
-                            SizedBox(height: 12),
-                            QuickActions(),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 32),
-              Row(
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Expanded(child: _SectionTitle('Últimas movimentações')),
-                  TextButton(
-                    onPressed: onOpenTransactions,
-                    child: const Text('Ver extrato'),
+                  Text(
+                    'Boa tarde, Marina',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Acompanhe sua conta e acesse os serviços mais usados.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  if (isWide)
+                    _WideOverview(onOpenTransactions: onOpenTransactions)
+                  else
+                    _NarrowOverview(onOpenTransactions: onOpenTransactions),
+                  const SizedBox(height: 36),
+                  _SectionHeader(
+                    title: 'Últimas movimentações',
+                    actionLabel: 'Ver todas',
+                    onAction: onOpenTransactions,
+                  ),
+                  const SizedBox(height: 14),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 3,
+                      itemBuilder: (context, index) => TransactionTile(
+                        transaction: sampleTransactions[index],
+                      ),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 10),
+                    ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 8),
-              Card(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: 3,
-                  itemBuilder: (context, index) =>
-                      TransactionTile(transaction: sampleTransactions[index]),
-                  separatorBuilder: (context, index) =>
-                      const Divider(height: 1),
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -96,18 +75,97 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+class _NarrowOverview extends StatelessWidget {
+  const _NarrowOverview({required this.onOpenTransactions});
 
-  final String text;
+  final VoidCallback onOpenTransactions;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: Theme.of(
-        context,
-      ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BalanceCard(balance: 6532.17, onOpenTransactions: onOpenTransactions),
+        const SizedBox(height: 28),
+        const _SectionHeader(title: 'Acesso rápido'),
+        const SizedBox(height: 14),
+        const QuickActions(),
+        const SizedBox(height: 34),
+        const _SectionHeader(title: 'Meu cartão'),
+        const SizedBox(height: 14),
+        const VirtualCard(),
+      ],
+    );
+  }
+}
+
+class _WideOverview extends StatelessWidget {
+  const _WideOverview({required this.onOpenTransactions});
+
+  final VoidCallback onOpenTransactions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 32,
+      runSpacing: 32,
+      crossAxisAlignment: WrapCrossAlignment.start,
+      children: [
+        SizedBox(
+          width: 342,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BalanceCard(
+                balance: 6532.17,
+                onOpenTransactions: onOpenTransactions,
+              ),
+              const SizedBox(height: 28),
+              const _SectionHeader(title: 'Acesso rápido'),
+              const SizedBox(height: 14),
+              const QuickActions(),
+            ],
+          ),
+        ),
+        const SizedBox(
+          width: 342,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionHeader(title: 'Meu cartão'),
+              SizedBox(height: 14),
+              VirtualCard(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({this.title, this.actionLabel, this.onAction});
+
+  final String? title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            title ?? '',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        if (actionLabel != null) ...[
+          const SizedBox(width: 16),
+          TextButton(onPressed: onAction, child: Text(actionLabel!)),
+        ],
+      ],
     );
   }
 }

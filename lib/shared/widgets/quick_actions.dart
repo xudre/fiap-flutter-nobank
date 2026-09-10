@@ -13,7 +13,9 @@ class QuickActions extends StatelessWidget {
   void _showMessage(BuildContext context, String action) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$action será implementado nos próximos capítulos.'),
+        content: Text(
+          '$action está disponível para demonstração da interface.',
+        ),
       ),
     );
   }

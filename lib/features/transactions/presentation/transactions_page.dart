@@ -1,10 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/routing/app_router.dart';
 import '../../../models/bank_transaction.dart';
+import '../../../shared/widgets/data_status_banner.dart';
 import '../../../shared/widgets/transaction_tile.dart';
 import '../../../theme/nobank_tokens.dart';
+import '../../banking/application/bank_controller.dart';
 
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
@@ -15,22 +18,16 @@ class TransactionsPage extends StatefulWidget {
 
 class _TransactionsPageState extends State<TransactionsPage> {
   final _searchController = TextEditingController();
-  Timer? _loadingTimer;
-  bool _isLoading = true;
   int _selectedPeriod = 0;
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(_refreshSearch);
-    _loadingTimer = Timer(const Duration(milliseconds: 450), () {
-      if (mounted) setState(() => _isLoading = false);
-    });
   }
 
   @override
   void dispose() {
-    _loadingTimer?.cancel();
     _searchController.removeListener(_refreshSearch);
     _searchController.dispose();
     super.dispose();
@@ -38,10 +35,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   void _refreshSearch() => setState(() {});
 
-  List<BankTransaction> get _filteredTransactions {
+  List<BankTransaction> _filteredTransactions(List<BankTransaction> source) {
     final query = _searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return sampleTransactions;
-    return sampleTransactions.where((transaction) {
+    if (query.isEmpty) return source;
+    return source.where((transaction) {
       return transaction.title.toLowerCase().contains(query) ||
           transaction.category.toLowerCase().contains(query);
     }).toList();
@@ -49,7 +46,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final transactions = _filteredTransactions;
+    final bank = context.watch<BankController>();
+    final transactions = _filteredTransactions(bank.transactions);
     final colors = Theme.of(context).colorScheme;
     return Center(
       child: ConstrainedBox(
@@ -67,6 +65,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
+                  if (bank.isStale) ...[
+                    DataStatusBanner(
+                      message: 'Sem conexão. Exibindo o extrato salvo.',
+                      onRetry: bank.load,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   TextField(
                     key: const Key('transaction-search'),
                     controller: _searchController,
@@ -109,8 +114,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
               ),
             ),
             Expanded(
-              child: _isLoading
+              child: bank.state == BankLoadState.loading
                   ? const _TransactionSkeleton()
+                  : bank.state == BankLoadState.error
+                  ? DataErrorState(
+                      message:
+                          bank.errorMessage ??
+                          'Verifique a API local e tente novamente.',
+                      onRetry: bank.load,
+                    )
                   : transactions.isEmpty
                   ? const _EmptyTransactions()
                   : Scrollbar(
@@ -123,6 +135,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
                           ),
                           child: TransactionTile(
                             transaction: transactions[index],
+                            onTap: () => context.goNamed(
+                              AppRoutes.transactionDetail,
+                              pathParameters: {
+                                'transactionId': transactions[index].id,
+                              },
+                            ),
                           ),
                         ),
                         separatorBuilder: (context, index) =>

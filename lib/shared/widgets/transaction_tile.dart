@@ -5,9 +5,10 @@ import '../../theme/nobank_tokens.dart';
 import '../../utils/currency_formatter.dart';
 
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.transaction});
+  const TransactionTile({super.key, required this.transaction, this.onTap});
 
   final BankTransaction transaction;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +92,7 @@ class TransactionTile extends StatelessWidget {
       ),
     );
 
-    return Container(
+    final content = Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
@@ -115,6 +116,16 @@ class TransactionTile extends StatelessWidget {
                 amountAndDate,
               ],
             ),
+    );
+    if (onTap == null) return content;
+    return Semantics(
+      button: true,
+      label: 'Abrir detalhes de ${transaction.title}',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(NoBankTokens.cardRadius),
+        child: content,
+      ),
     );
   }
 }

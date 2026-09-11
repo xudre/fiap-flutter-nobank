@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../../models/bank_transaction.dart';
 import '../../../shared/widgets/balance_card.dart';
+import '../../../shared/widgets/data_status_banner.dart';
 import '../../../shared/widgets/quick_actions.dart';
 import '../../../shared/widgets/transaction_tile.dart';
 import '../../../shared/widgets/virtual_card.dart';
 import '../../../theme/nobank_tokens.dart';
+import '../../banking/application/bank_controller.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({
@@ -23,6 +25,18 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bank = context.watch<BankController>();
+    if (bank.state == BankLoadState.loading) {
+      return const _HomeLoading();
+    }
+    if (bank.state == BankLoadState.error || bank.account == null) {
+      return DataErrorState(
+        message:
+            bank.errorMessage ?? 'Verifique a API local e tente novamente.',
+        onRetry: bank.load,
+      );
+    }
+    final transactions = bank.transactions.take(3).toList();
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 128),
       child: Center(
@@ -38,8 +52,15 @@ class HomePage extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (bank.isStale) ...[
+                    DataStatusBanner(
+                      message: 'Sem conexão. Exibindo os últimos dados salvos.',
+                      onRetry: bank.load,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                   Text(
-                    'Boa tarde, Marina',
+                    'Boa tarde, ${bank.account!.holderName}',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 6),
@@ -56,6 +77,7 @@ class HomePage extends StatelessWidget {
                       onOpenPix: onOpenPix,
                       showBalance: showBalance,
                       onToggleBalance: onToggleBalance,
+                      balance: bank.account!.balance,
                     )
                   else
                     _NarrowOverview(
@@ -63,6 +85,7 @@ class HomePage extends StatelessWidget {
                       onOpenPix: onOpenPix,
                       showBalance: showBalance,
                       onToggleBalance: onToggleBalance,
+                      balance: bank.account!.balance,
                     ),
                   const SizedBox(height: 36),
                   _SectionHeader(
@@ -71,19 +94,24 @@ class HomePage extends StatelessWidget {
                     onAction: onOpenTransactions,
                   ),
                   const SizedBox(height: 14),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 3,
-                      itemBuilder: (context, index) => TransactionTile(
-                        transaction: sampleTransactions[index],
+                  if (transactions.isEmpty)
+                    Text(
+                      'Ainda não há movimentações para exibir.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    )
+                  else
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: transactions.length,
+                        itemBuilder: (context, index) =>
+                            TransactionTile(transaction: transactions[index]),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                       ),
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 10),
                     ),
-                  ),
                 ],
               );
             },
@@ -100,12 +128,14 @@ class _NarrowOverview extends StatelessWidget {
     required this.onOpenPix,
     required this.showBalance,
     required this.onToggleBalance,
+    required this.balance,
   });
 
   final VoidCallback onOpenTransactions;
   final VoidCallback onOpenPix;
   final bool showBalance;
   final VoidCallback onToggleBalance;
+  final double balance;
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +143,7 @@ class _NarrowOverview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         BalanceCard(
-          balance: 6532.17,
+          balance: balance,
           onOpenTransactions: onOpenTransactions,
           showBalance: showBalance,
           onToggleBalance: onToggleBalance,
@@ -137,12 +167,14 @@ class _WideOverview extends StatelessWidget {
     required this.onOpenPix,
     required this.showBalance,
     required this.onToggleBalance,
+    required this.balance,
   });
 
   final VoidCallback onOpenTransactions;
   final VoidCallback onOpenPix;
   final bool showBalance;
   final VoidCallback onToggleBalance;
+  final double balance;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +189,7 @@ class _WideOverview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               BalanceCard(
-                balance: 6532.17,
+                balance: balance,
                 onOpenTransactions: onOpenTransactions,
                 showBalance: showBalance,
                 onToggleBalance: onToggleBalance,
@@ -181,6 +213,20 @@ class _WideOverview extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _HomeLoading extends StatelessWidget {
+  const _HomeLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Semantics(
+        label: 'Carregando dados da conta',
+        child: const CircularProgressIndicator(),
+      ),
     );
   }
 }

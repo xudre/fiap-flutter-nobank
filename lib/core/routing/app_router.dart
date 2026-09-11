@@ -11,12 +11,14 @@ import '../../features/pix/presentation/pix_processing_page.dart';
 import '../../features/pix/presentation/pix_receipt_page.dart';
 import '../../features/pix/presentation/pix_review_page.dart';
 import '../../features/pix/presentation/pix_result_page.dart';
+import '../../features/transactions/presentation/transaction_detail_page.dart';
 
 abstract final class AppRoutes {
   static const login = 'login';
   static const signup = 'signup';
   static const home = 'home';
   static const transactions = 'transactions';
+  static const transactionDetail = 'transaction-detail';
   static const cards = 'cards';
   static const profile = 'profile';
   static const pix = 'pix';
@@ -71,6 +73,13 @@ GoRouter createRouter(SessionController session) {
         builder: (context, state) => const NoBankShell(selectedIndex: 1),
       ),
       GoRoute(
+        path: '/extrato/:transactionId',
+        name: AppRoutes.transactionDetail,
+        builder: (context, state) => TransactionDetailPage(
+          transactionId: state.pathParameters['transactionId']!,
+        ),
+      ),
+      GoRoute(
         path: '/cartoes',
         name: AppRoutes.cards,
         builder: (context, state) => const NoBankShell(selectedIndex: 2),
@@ -98,10 +107,11 @@ GoRouter createRouter(SessionController session) {
             PixProcessingPage(draft: _requiredDraft(state, context)),
       ),
       GoRoute(
-        path: '/pix/enviado',
+        path: '/pix/:transactionId/enviado',
         name: AppRoutes.pixSuccess,
-        builder: (context, state) =>
-            PixResultPage.success(draft: _requiredDraft(state, context)),
+        builder: (context, state) => PixResultPage.success(
+          transactionId: state.pathParameters['transactionId']!,
+        ),
       ),
       GoRoute(
         path: '/pix/erro',
@@ -110,10 +120,11 @@ GoRouter createRouter(SessionController session) {
             PixResultPage.failure(draft: _requiredDraft(state, context)),
       ),
       GoRoute(
-        path: '/pix/comprovante',
+        path: '/pix/:transactionId/comprovante',
         name: AppRoutes.pixReceipt,
-        builder: (context, state) =>
-            PixReceiptPage(draft: _requiredDraft(state, context)),
+        builder: (context, state) => PixReceiptPage(
+          transactionId: state.pathParameters['transactionId']!,
+        ),
       ),
     ],
   );

@@ -1,20 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/routing/app_router.dart';
 import '../../../shared/widgets/nobank_page_frame.dart';
 import '../../../utils/currency_formatter.dart';
+import '../../banking/data/bank_repository.dart';
 import '../domain/pix_draft.dart';
+import '../domain/pix_receipt.dart';
 
 class PixResultPage extends StatelessWidget {
-  const PixResultPage.success({super.key, required this.draft})
-    : success = true;
+  const PixResultPage.success({super.key, required this.transactionId})
+    : draft = null,
+      success = true;
 
-  const PixResultPage.failure({super.key, required this.draft})
-    : success = false;
+  const PixResultPage.failure({super.key, required PixDraft this.draft})
+    : transactionId = null,
+      success = false;
+
+  final String? transactionId;
+  final PixDraft? draft;
+  final bool success;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!success) return _FailureResult(draft: draft!);
+    return FutureBuilder<PixReceipt>(
+      future: context.read<BankRepository>().getReceipt(transactionId!),
+      builder: (context, snapshot) {
+        final receipt = snapshot.data;
+        return _ResultScaffold(
+          success: true,
+          amount: receipt?.amount,
+          recipient: receipt?.recipientName,
+          onPrimary: receipt == null
+              ? null
+              : () => context.goNamed(
+                  AppRoutes.pixReceipt,
+                  pathParameters: {'transactionId': transactionId!},
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _FailureResult extends StatelessWidget {
+  const _FailureResult({required this.draft});
 
   final PixDraft draft;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ResultScaffold(
+      success: false,
+      amount: draft.amount,
+      recipient: draft.recipientName,
+      onPrimary: () => context.goNamed(AppRoutes.pix, extra: draft),
+    );
+  }
+}
+
+class _ResultScaffold extends StatelessWidget {
+  const _ResultScaffold({
+    required this.success,
+    required this.amount,
+    required this.recipient,
+    required this.onPrimary,
+  });
+
   final bool success;
+  final double? amount;
+  final String? recipient;
+  final VoidCallback? onPrimary;
 
   @override
   Widget build(BuildContext context) {
@@ -82,30 +140,27 @@ class PixResultPage extends StatelessWidget {
                       color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      Text(
-                        formatCurrency(draft.amount),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.headlineLarge?.copyWith(fontSize: 30),
-                      ),
-                      Text(
-                        'para ${draft.recipientName} · ${draft.institution}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  child: amount == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : Column(
+                          children: [
+                            Text(
+                              formatCurrency(amount!),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.headlineLarge?.copyWith(fontSize: 30),
+                            ),
+                            Text(
+                              'para $recipient',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
                 ),
                 const SizedBox(height: 18),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 15,
-                  ),
+                  padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     color: statusSurface,
                     borderRadius: BorderRadius.circular(14),
@@ -125,9 +180,7 @@ class PixResultPage extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: () => success
-                        ? context.goNamed(AppRoutes.pixReceipt, extra: draft)
-                        : context.goNamed(AppRoutes.pix, extra: draft),
+                    onPressed: onPrimary,
                     child: Text(
                       success ? 'Ver comprovante' : 'Tentar novamente',
                     ),

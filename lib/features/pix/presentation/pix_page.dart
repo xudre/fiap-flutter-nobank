@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/routing/app_router.dart';
 import '../../../shared/widgets/nobank_page_frame.dart';
 import '../../../theme/nobank_tokens.dart';
+import '../../../utils/currency_formatter.dart';
 import '../../../utils/input_formatters.dart';
 import '../../../utils/validators.dart';
+import '../../banking/application/bank_controller.dart';
 import '../domain/pix_draft.dart';
 
 class PixPage extends StatefulWidget {
@@ -40,6 +43,8 @@ class _PixPageState extends State<PixPage> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final account = context.watch<BankController>().account;
+    final availableBalance = account?.balance ?? 0;
     return Scaffold(
       body: NoBankPageFrame(
         child: SafeArea(
@@ -99,7 +104,7 @@ class _PixPageState extends State<PixPage> {
                             if (amount <= 0) {
                               return 'Informe um valor maior que zero.';
                             }
-                            if (amount > 1450.25) {
+                            if (amount > availableBalance) {
                               return 'O valor supera o saldo disponível.';
                             }
                             return null;
@@ -117,9 +122,9 @@ class _PixPageState extends State<PixPage> {
                               NoBankTokens.pillRadius,
                             ),
                           ),
-                          child: const Text(
-                            '▣  Saldo disponível · R\$ 1.450,25',
-                            style: TextStyle(
+                          child: Text(
+                            '▣  Saldo disponível · ${formatCurrency(availableBalance)}',
+                            style: const TextStyle(
                               color: NoBankTokens.primary,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,

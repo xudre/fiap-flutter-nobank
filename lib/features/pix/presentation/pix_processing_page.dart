@@ -1,12 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/routing/app_router.dart';
 import '../../../shared/widgets/nobank_page_frame.dart';
 import '../../../theme/nobank_tokens.dart';
 import '../../../utils/currency_formatter.dart';
+import '../../banking/application/bank_controller.dart';
+import '../../banking/data/bank_repository.dart';
 import '../domain/pix_draft.dart';
 
 class PixProcessingPage extends StatefulWidget {
@@ -19,24 +20,28 @@ class PixProcessingPage extends StatefulWidget {
 }
 
 class _PixProcessingPageState extends State<PixProcessingPage> {
-  Timer? _timer;
-
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1200), () {
-      if (!mounted) return;
-      context.goNamed(
-        widget.draft.shouldFail ? AppRoutes.pixFailure : AppRoutes.pixSuccess,
-        extra: widget.draft,
-      );
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _send());
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+  Future<void> _send() async {
+    try {
+      final receipt = await context.read<BankRepository>().sendPix(
+        widget.draft,
+      );
+      if (!mounted) return;
+      await context.read<BankController>().load();
+      if (!mounted) return;
+      context.goNamed(
+        AppRoutes.pixSuccess,
+        pathParameters: {'transactionId': receipt.transactionId},
+      );
+    } catch (_) {
+      if (!mounted) return;
+      context.goNamed(AppRoutes.pixFailure, extra: widget.draft);
+    }
   }
 
   @override

@@ -15,5 +15,14 @@ class PixDraft {
   final String account;
   final String? message;
 
-  bool get shouldFail => key.toLowerCase() == 'falha@pix.com';
+  int get amountCents => (amount * 100).round();
+
+  Map<String, dynamic> toJson() => {
+    'amountCents': amountCents,
+    'key': key,
+    'recipientName': recipientName,
+    'institution': institution,
+    'account': account,
+    'message': message,
+  };
 }

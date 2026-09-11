@@ -11,10 +11,21 @@ financeiras reais.
 
 ## Execução no navegador
 
+Em um terminal, inicie a API REST local:
+
+```text
+dart run tool/mock_api_server.dart
+```
+
+Em outro terminal, execute o aplicativo:
+
 ```text
 flutter pub get
 flutter run -d chrome
 ```
+
+Os parâmetros `?scenario=offline`, `?scenario=error`, `?scenario=slow` e
+`?scenario=empty` permitem observar os estados didáticos previstos no capítulo.
 
 Nesta etapa do curso, o projeto contém apenas a plataforma web. A geração das
 estruturas para Android e iOS será tratada no capítulo 8.

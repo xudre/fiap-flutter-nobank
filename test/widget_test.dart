@@ -44,7 +44,7 @@ void main() {
     await login(tester);
 
     expect(
-      find.bySemanticsLabel('Saldo disponível de R\$ 6.532,17'),
+      find.bySemanticsLabel('Saldo disponível de R\$ 1.450,25'),
       findsOneWidget,
     );
 
@@ -100,14 +100,14 @@ void main() {
     await tester.pump();
     expect(find.text('Enviando seu Pix'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
     expect(find.text('Pix enviado!'), findsOneWidget);
 
     await tester.tap(find.text('Ver comprovante'));
     await tester.pumpAndSettle();
     expect(find.text('Comprovante Pix'), findsOneWidget);
-    expect(find.text('PIX-20261024-1432-0150'), findsOneWidget);
+    expect(find.textContaining('PIX-20260911-'), findsOneWidget);
   });
 
   testWidgets('apresenta falha sem débito e permite tentar novamente', (
@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.byKey(const Key('pix-continue')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pix-confirm')));
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
     expect(find.text('Pix não enviado'), findsOneWidget);

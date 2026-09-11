@@ -42,9 +42,7 @@ void main() {
       MemoryBankApiDataSource(),
       MemoryCacheStore(),
     );
-    await tester.pumpWidget(
-      NoBankApp(dependencies: dependencies(repository)),
-    );
+    await tester.pumpWidget(NoBankApp(dependencies: dependencies(repository)));
     await tester.pumpAndSettle();
 
     await expectLater(
@@ -74,9 +72,7 @@ void main() {
     await repository.loadSnapshot();
     api.offline = true;
 
-    await tester.pumpWidget(
-      NoBankApp(dependencies: dependencies(repository)),
-    );
+    await tester.pumpWidget(NoBankApp(dependencies: dependencies(repository)));
     await tester.pumpAndSettle();
 
     await expectLater(
@@ -88,12 +84,10 @@ void main() {
   testWidgets('registra o comprovante consultado pelo ID', (tester) async {
     await setViewport(tester, const Size(430, 1100));
     final repository = BankRepository(
-      MemoryBankApiDataSource(),
+      MemoryBankApiDataSource(clock: () => DateTime.utc(2026, 9, 11, 22, 9)),
       MemoryCacheStore(),
     );
-    await tester.pumpWidget(
-      NoBankApp(dependencies: dependencies(repository)),
-    );
+    await tester.pumpWidget(NoBankApp(dependencies: dependencies(repository)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Pix'));

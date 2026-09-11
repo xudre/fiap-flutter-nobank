@@ -3,9 +3,14 @@ import '../../pix/domain/pix_draft.dart';
 import 'bank_api_data_source.dart';
 
 class MemoryBankApiDataSource implements BankApiDataSource {
-  MemoryBankApiDataSource({this.delay = Duration.zero, this.offline = false});
+  MemoryBankApiDataSource({
+    this.delay = Duration.zero,
+    this.offline = false,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final Duration delay;
+  final DateTime Function() _clock;
   bool offline;
   int _balanceCents = 145025;
   int _sequence = 150;
@@ -124,7 +129,7 @@ class MemoryBankApiDataSource implements BankApiDataSource {
     }
     _sequence += 1;
     final id = 'PIX-20260911-${_sequence.toString().padLeft(4, '0')}';
-    final now = DateTime.now().toUtc();
+    final now = _clock().toUtc();
     _balanceCents -= draft.amountCents;
     _transactions.insert(0, {
       'id': id,

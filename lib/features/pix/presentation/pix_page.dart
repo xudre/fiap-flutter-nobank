@@ -13,7 +13,9 @@ import '../../banking/application/bank_controller.dart';
 import '../domain/pix_draft.dart';
 
 class PixPage extends StatefulWidget {
-  const PixPage({super.key});
+  const PixPage({super.key, this.initialDraft});
+
+  final PixDraft? initialDraft;
 
   @override
   State<PixPage> createState() => _PixPageState();
@@ -25,6 +27,17 @@ class _PixPageState extends State<PixPage> {
   final _keyController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    final draft = widget.initialDraft;
+    if (draft == null) return;
+    _amountController.text = draft.amount
+        .toStringAsFixed(2)
+        .replaceAll('.', ',');
+    _keyController.text = draft.key;
+  }
+
+  @override
   void dispose() {
     _amountController.dispose();
     _keyController.dispose();
@@ -33,10 +46,16 @@ class _PixPageState extends State<PixPage> {
 
   void _continue() {
     if (!_formKey.currentState!.validate()) return;
-    final draft = PixDraft(
+    final entered = PixDraft(
       amount: parseCurrency(_amountController.text),
       key: _keyController.text.trim(),
     );
+    final previous = widget.initialDraft;
+    final unchanged =
+        previous != null &&
+        previous.amountCents == entered.amountCents &&
+        previous.key == entered.key;
+    final draft = (unchanged ? previous : entered).identified();
     context.goNamed(AppRoutes.pixReview, extra: draft);
   }
 

@@ -38,6 +38,9 @@ class _PixProcessingPageState extends State<PixProcessingPage> {
         AppRoutes.pixSuccess,
         pathParameters: {'transactionId': receipt.transactionId},
       );
+    } on PixOutcomeUnknown {
+      // Mantém a composição de processamento, sem declarar uma rejeição.
+      // A interface de resultado incerto fica fora desta implementação.
     } catch (_) {
       if (!mounted) return;
       context.goNamed(AppRoutes.pixFailure, extra: widget.draft);

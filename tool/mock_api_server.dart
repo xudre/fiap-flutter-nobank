@@ -73,12 +73,11 @@ Future<Response> _sendPix(Request request) async {
   if (idempotencyKey == null || idempotencyKey.isEmpty) {
     return _json({'message': 'Idempotency-Key é obrigatório.'}, status: 400);
   }
-  final previous = _state.idempotentResponses[idempotencyKey];
-  if (previous != null) return _json(previous);
-
   final body = Map<String, dynamic>.from(
     jsonDecode(await request.readAsString()) as Map,
   );
+  final previous = _state.idempotentResponses[idempotencyKey];
+  if (previous != null) return _json(previous);
   final amountCents = body['amountCents'] as int? ?? 0;
   final key = (body['key'] as String? ?? '').toLowerCase();
   if (key == 'falha@pix.com') {
@@ -131,6 +130,7 @@ Middleware _cors() {
 }
 
 class MockBankState {
+  final String _instanceId = DateTime.now().microsecondsSinceEpoch.toString();
   int balanceCents = 145025;
   int sequence = 150;
   final Map<String, Map<String, dynamic>> receipts = {};
@@ -176,7 +176,7 @@ class MockBankState {
 
   Map<String, dynamic> registerPix(Map<String, dynamic> body) {
     sequence += 1;
-    final id = 'PIX-20260911-${sequence.toString().padLeft(4, '0')}';
+    final id = 'PIX-$_instanceId-${sequence.toString().padLeft(4, '0')}';
     final now = DateTime.now().toUtc();
     final amountCents = body['amountCents'] as int;
     balanceCents -= amountCents;

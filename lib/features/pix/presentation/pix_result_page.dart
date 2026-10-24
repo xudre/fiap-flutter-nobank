@@ -3,13 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routing/app_router.dart';
+import '../../../shared/widgets/data_status_banner.dart';
 import '../../../shared/widgets/nobank_page_frame.dart';
 import '../../../utils/currency_formatter.dart';
 import '../../banking/data/bank_repository.dart';
 import '../domain/pix_draft.dart';
 import '../domain/pix_receipt.dart';
 
-class PixResultPage extends StatelessWidget {
+class PixResultPage extends StatefulWidget {
   const PixResultPage.success({super.key, required this.transactionId})
     : draft = null,
       success = true;
@@ -23,22 +24,61 @@ class PixResultPage extends StatelessWidget {
   final bool success;
 
   @override
+  State<PixResultPage> createState() => _PixResultPageState();
+}
+
+class _PixResultPageState extends State<PixResultPage> {
+  Future<PixReceipt>? _receipt;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.success) _receipt ??= _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant PixResultPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.transactionId != oldWidget.transactionId && widget.success) {
+      _receipt = _load();
+    }
+  }
+
+  Future<PixReceipt> _load() =>
+      context.read<BankRepository>().getReceipt(widget.transactionId!);
+
+  void _retry() => setState(() => _receipt = _load());
+
+  Widget _queryState(Widget child) => Scaffold(
+    body: NoBankPageFrame(child: SafeArea(child: child)),
+  );
+
+  @override
   Widget build(BuildContext context) {
-    if (!success) return _FailureResult(draft: draft!);
+    if (!widget.success) return _FailureResult(draft: widget.draft!);
     return FutureBuilder<PixReceipt>(
-      future: context.read<BankRepository>().getReceipt(transactionId!),
+      future: _receipt,
       builder: (context, snapshot) {
-        final receipt = snapshot.data;
+        if (snapshot.connectionState != ConnectionState.done) {
+          return _queryState(const Center(child: CircularProgressIndicator()));
+        }
+        if (snapshot.hasError || !snapshot.hasData) {
+          return _queryState(
+            DataErrorState(
+              message: 'Não foi possível consultar o resultado da transação.',
+              onRetry: _retry,
+            ),
+          );
+        }
+        final receipt = snapshot.data!;
         return _ResultScaffold(
           success: true,
-          amount: receipt?.amount,
-          recipient: receipt?.recipientName,
-          onPrimary: receipt == null
-              ? null
-              : () => context.goNamed(
-                  AppRoutes.pixReceipt,
-                  pathParameters: {'transactionId': transactionId!},
-                ),
+          amount: receipt.amount,
+          recipient: receipt.recipientName,
+          onPrimary: () => context.goNamed(
+            AppRoutes.pixReceipt,
+            pathParameters: {'transactionId': widget.transactionId!},
+          ),
         );
       },
     );

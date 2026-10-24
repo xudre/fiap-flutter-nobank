@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/storage/cache_store.dart';
 import '../../../models/account_summary.dart';
 import '../../../models/bank_transaction.dart';
@@ -7,6 +8,15 @@ import '../../pix/domain/pix_draft.dart';
 import '../../pix/domain/pix_receipt.dart';
 import '../domain/bank_snapshot.dart';
 import 'bank_api_data_source.dart';
+
+class PixOutcomeUnknown implements Exception {
+  const PixOutcomeUnknown(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'O resultado da operação ainda não foi confirmado.';
+}
 
 class BankRepository {
   BankRepository(this._api, this._cache);
@@ -33,7 +43,7 @@ class BankRepository {
         account: account,
         transactions: transactions,
       );
-      await _cache.write(
+      await _writeCache(
         _snapshotKey,
         jsonEncode({
           'account': account.toJson(),
@@ -42,6 +52,7 @@ class BankRepository {
       );
       return DataResult(snapshot, isStale: false);
     } catch (error) {
+      if (!_canUseCache(error)) rethrow;
       final cached = await _cache.read(_snapshotKey);
       if (cached == null) rethrow;
       final json = Map<String, dynamic>.from(jsonDecode(cached) as Map);
@@ -67,19 +78,35 @@ class BankRepository {
   Future<BankTransaction> getTransaction(String id) async {
     try {
       return BankTransaction.fromJson(await _api.fetchTransaction(id));
-    } catch (_) {
+    } catch (error) {
+      if (!_canUseCache(error)) rethrow;
       final snapshot = await loadSnapshot();
       return snapshot.data.transactions.firstWhere((item) => item.id == id);
     }
   }
 
   Future<PixReceipt> sendPix(PixDraft draft) async {
-    final idempotencyKey =
-        '${DateTime.now().microsecondsSinceEpoch}-${draft.amountCents}';
-    final receipt = PixReceipt.fromJson(
-      await _api.sendPix(draft, idempotencyKey),
-    );
-    await _cache.write(
+    final idempotencyKey = draft.idempotencyKey;
+    if (idempotencyKey == null) {
+      throw ArgumentError('Identifique a intenção antes de enviá-la.');
+    }
+    late final PixReceipt receipt;
+    try {
+      receipt = PixReceipt.fromJson(await _api.sendPix(draft, idempotencyKey));
+    } on ApiException catch (error) {
+      final status = error.statusCode;
+      final rejected =
+          status != null &&
+          status >= 400 &&
+          status < 500 &&
+          status != 408 &&
+          status != 429;
+      if (rejected) rethrow;
+      throw PixOutcomeUnknown(error);
+    } catch (error) {
+      throw PixOutcomeUnknown(error);
+    }
+    await _writeCache(
       '$_receiptPrefix${receipt.transactionId}',
       jsonEncode(receipt.toJson()),
     );
@@ -91,17 +118,33 @@ class BankRepository {
       final receipt = PixReceipt.fromJson(
         await _api.fetchReceipt(transactionId),
       );
-      await _cache.write(
+      await _writeCache(
         '$_receiptPrefix$transactionId',
         jsonEncode(receipt.toJson()),
       );
       return receipt;
-    } catch (_) {
+    } catch (error) {
+      if (!_canUseCache(error)) rethrow;
       final cached = await _cache.read('$_receiptPrefix$transactionId');
       if (cached == null) rethrow;
       return PixReceipt.fromJson(
         Map<String, dynamic>.from(jsonDecode(cached) as Map),
       );
+    }
+  }
+
+  bool _canUseCache(Object error) {
+    if (error is! ApiException) return false;
+    return error.kind == ApiFailureKind.connection ||
+        error.kind == ApiFailureKind.timeout ||
+        (error.statusCode != null && error.statusCode! >= 500);
+  }
+
+  Future<void> _writeCache(String key, String value) async {
+    try {
+      await _cache.write(key, value);
+    } catch (_) {
+      // A cópia local é opcional; ela não desfaz a resposta válida da API.
     }
   }
 }

@@ -20,22 +20,31 @@ class _PixReviewPageState extends State<PixReviewPage> {
   final _messageController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _messageController.text = widget.draft.message ?? '';
+  }
+
+  @override
   void dispose() {
     _messageController.dispose();
     super.dispose();
   }
 
   void _confirm() {
+    final text = _messageController.text.trim();
+    final message = text.isEmpty ? null : text;
     final draft = PixDraft(
       amount: widget.draft.amount,
       key: widget.draft.key,
       recipientName: widget.draft.recipientName,
       institution: widget.draft.institution,
       account: widget.draft.account,
-      message: _messageController.text.trim().isEmpty
-          ? null
-          : _messageController.text.trim(),
-    );
+      message: message,
+      idempotencyKey: message == widget.draft.message
+          ? widget.draft.idempotencyKey
+          : null,
+    ).identified();
     context.goNamed(AppRoutes.pixProcessing, extra: draft);
   }
 

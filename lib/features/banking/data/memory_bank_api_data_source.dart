@@ -15,6 +15,7 @@ class MemoryBankApiDataSource implements BankApiDataSource {
   int _balanceCents = 145025;
   int _sequence = 150;
   final Map<String, Map<String, dynamic>> _receipts = {};
+  final Map<String, Map<String, dynamic>> _idempotentResponses = {};
   final List<Map<String, dynamic>> _transactions = [
     {
       'id': 'TX-001',
@@ -113,6 +114,8 @@ class MemoryBankApiDataSource implements BankApiDataSource {
     String idempotencyKey,
   ) async {
     await _wait();
+    final previous = _idempotentResponses[idempotencyKey];
+    if (previous != null) return Map<String, dynamic>.from(previous);
     if (draft.key.toLowerCase() == 'falha@pix.com') {
       throw const ApiException(
         ApiFailureKind.server,
@@ -120,7 +123,7 @@ class MemoryBankApiDataSource implements BankApiDataSource {
         statusCode: 422,
       );
     }
-    if (draft.amountCents > _balanceCents) {
+    if (draft.amountCents <= 0 || draft.amountCents > _balanceCents) {
       throw const ApiException(
         ApiFailureKind.server,
         'Saldo insuficiente.',
@@ -152,6 +155,7 @@ class MemoryBankApiDataSource implements BankApiDataSource {
       'status': 'completed',
     };
     _receipts[id] = receipt;
+    _idempotentResponses[idempotencyKey] = receipt;
     return Map<String, dynamic>.from(receipt);
   }
 }

@@ -48,6 +48,13 @@ GoRouter createRouter(SessionController session) {
         return target == null ? '/home' : Uri.decodeComponent(target);
       }
 
+      final needsDraft = {
+        '/pix/revisao',
+        '/pix/processando',
+        '/pix/erro',
+      }.contains(state.matchedLocation);
+      if (needsDraft && state.extra is! PixDraft) return '/pix';
+
       return null;
     },
     errorBuilder: (context, state) => _RouteErrorPage(error: state.error),
@@ -92,7 +99,11 @@ GoRouter createRouter(SessionController session) {
       GoRoute(
         path: '/pix',
         name: AppRoutes.pix,
-        builder: (context, state) => const PixPage(),
+        builder: (context, state) => PixPage(
+          initialDraft: state.extra is PixDraft
+              ? state.extra as PixDraft
+              : null,
+        ),
       ),
       GoRoute(
         path: '/pix/revisao',
@@ -131,9 +142,7 @@ GoRouter createRouter(SessionController session) {
 }
 
 PixDraft _requiredDraft(GoRouterState state, BuildContext context) {
-  final extra = state.extra;
-  if (extra is PixDraft) return extra;
-  return const PixDraft(amount: 150, key: 'joao@pix.com');
+  return state.extra as PixDraft;
 }
 
 class _RouteErrorPage extends StatelessWidget {

@@ -20,7 +20,25 @@ void main() {
     expect(await preferences.readBool('hide_balance'), isTrue);
     expect(settings.themeMode, ThemeMode.dark);
 
+    final restoredSession = SessionController(
+      preferences,
+      initiallyAuthenticated:
+          await preferences.readBool('session_authenticated') ?? false,
+    );
+    final restoredSettings = SettingsController(
+      preferences,
+      initiallyDark: await preferences.readBool('dark_mode') ?? false,
+      initiallyHideBalance: await preferences.readBool('hide_balance') ?? false,
+    );
+    expect(restoredSession.isAuthenticated, isTrue);
+    expect(restoredSettings.themeMode, ThemeMode.dark);
+    expect(restoredSettings.hideBalance, isTrue);
+
     await session.logout();
     expect(await preferences.readBool('session_authenticated'), isFalse);
+    session.dispose();
+    settings.dispose();
+    restoredSession.dispose();
+    restoredSettings.dispose();
   });
 }

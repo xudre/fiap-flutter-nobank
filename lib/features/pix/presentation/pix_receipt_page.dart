@@ -30,6 +30,12 @@ class _PixReceiptPageState extends State<PixReceiptPage> {
     );
   }
 
+  @override
+  void didUpdateWidget(covariant PixReceiptPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.transactionId != oldWidget.transactionId) _retry();
+  }
+
   void _retry() {
     setState(() {
       _receipt = context.read<BankRepository>().getReceipt(
@@ -118,134 +124,134 @@ class _ReceiptContent extends StatelessWidget {
     return '$day/$month/${local.year} · $hour:$minute';
   }
 
+  Widget _idPanel(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: NoBankTokens.primary.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'ID DA TRANSAÇÃO',
+                style: TextStyle(
+                  color: NoBankTokens.primary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                receipt.transactionId,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          onPressed: () => _copyId(context),
+          tooltip: 'Copiar ID',
+          icon: const Icon(Icons.copy_rounded, color: NoBankTokens.primary),
+        ),
+      ],
+    ),
+  );
+
+  Widget _statusHeader(BuildContext context) => Row(
+    children: [
+      const Expanded(
+        child: Text(
+          'NoBank',
+          style: TextStyle(
+            color: NoBankTokens.primary,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0xFFECFDF5),
+          borderRadius: BorderRadius.circular(NoBankTokens.pillRadius),
+        ),
+        child: const Text(
+          'CONCLUÍDO',
+          style: TextStyle(
+            color: Color(0xFF059669),
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _dataCard(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _statusHeader(context),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(
+              'Pix enviado',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              formatCurrency(receipt.amount),
+              style: Theme.of(
+                context,
+              ).textTheme.displaySmall?.copyWith(fontSize: 34),
+            ),
+          ),
+          const Divider(height: 24),
+          _ReceiptData(
+            label: 'DESTINO',
+            value:
+                '${receipt.recipientName}\n${receipt.institution} · ${receipt.account}',
+          ),
+          _ReceiptData(
+            label: 'ORIGEM',
+            value: '${receipt.originName}\n${receipt.originAccount}',
+          ),
+          _ReceiptData(label: 'DATA E HORA', value: _dateLabel),
+          _idPanel(context),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
       child: Column(
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: colors.outlineVariant),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'NoBank',
-                        style: TextStyle(
-                          color: NoBankTokens.primary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
-                        borderRadius: BorderRadius.circular(
-                          NoBankTokens.pillRadius,
-                        ),
-                      ),
-                      child: const Text(
-                        'CONCLUÍDO',
-                        style: TextStyle(
-                          color: Color(0xFF059669),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: Text(
-                    'Pix enviado',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Center(
-                  child: Text(
-                    formatCurrency(receipt.amount),
-                    style: Theme.of(
-                      context,
-                    ).textTheme.displaySmall?.copyWith(fontSize: 34),
-                  ),
-                ),
-                const Divider(height: 24),
-                _ReceiptData(
-                  label: 'DESTINO',
-                  value:
-                      '${receipt.recipientName}\n${receipt.institution} · ${receipt.account}',
-                ),
-                _ReceiptData(
-                  label: 'ORIGEM',
-                  value: '${receipt.originName}\n${receipt.originAccount}',
-                ),
-                _ReceiptData(label: 'DATA E HORA', value: _dateLabel),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: NoBankTokens.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'ID DA TRANSAÇÃO',
-                              style: TextStyle(
-                                color: NoBankTokens.primary,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              receipt.transactionId,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => _copyId(context),
-                        tooltip: 'Copiar ID',
-                        icon: const Icon(
-                          Icons.copy_rounded,
-                          color: NoBankTokens.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _dataCard(context),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,

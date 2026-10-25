@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routing/app_router.dart';
 import '../../../models/bank_transaction.dart';
+import '../application/transaction_search.dart';
 import '../../../shared/widgets/data_status_banner.dart';
 import '../../../shared/widgets/transaction_tile.dart';
 import '../../../theme/nobank_tokens.dart';
@@ -35,14 +36,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   void _refreshSearch() => setState(() {});
 
-  List<BankTransaction> _filteredTransactions(List<BankTransaction> source) {
-    final query = _searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return source;
-    return source.where((transaction) {
-      return transaction.title.toLowerCase().contains(query) ||
-          transaction.category.toLowerCase().contains(query);
-    }).toList();
-  }
+  final _search = TransactionSearch();
+
+  List<BankTransaction> _filteredTransactions(List<BankTransaction> source) =>
+      _search.find(source, _searchController.text);
 
   @override
   Widget build(BuildContext context) {

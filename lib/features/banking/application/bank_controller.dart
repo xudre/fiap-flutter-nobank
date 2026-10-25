@@ -2,14 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import '../../../models/account_summary.dart';
 import '../../../models/bank_transaction.dart';
-import '../data/bank_repository.dart';
+import '../domain/bank_gateway.dart';
 
 enum BankLoadState { loading, ready, error }
 
 class BankController extends ChangeNotifier {
   BankController(this._repository);
 
-  final BankRepository _repository;
+  final BankGateway _repository;
 
   BankLoadState _state = BankLoadState.loading;
   AccountSummary? _account;

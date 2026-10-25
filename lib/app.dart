@@ -8,6 +8,7 @@ import 'features/auth/application/session_controller.dart';
 import 'features/banking/application/bank_controller.dart';
 import 'features/settings/application/settings_controller.dart';
 import 'theme/nobank_theme.dart';
+import 'features/pix/application/pix_controller.dart';
 
 class NoBankApp extends StatefulWidget {
   const NoBankApp({super.key, this.dependencies});
@@ -24,6 +25,7 @@ class _NoBankAppState extends State<NoBankApp> {
   late final SettingsController _settings;
   late final BankController _bank;
   late final GoRouter _router;
+  late final PixController _pix;
 
   @override
   void initState() {
@@ -39,6 +41,7 @@ class _NoBankAppState extends State<NoBankApp> {
       initiallyHideBalance: _dependencies.initiallyHideBalance,
     );
     _bank = BankController(_dependencies.bankRepository)..load();
+    _pix = PixController(_dependencies.bankRepository);
     _router = createRouter(_session);
   }
 
@@ -47,6 +50,7 @@ class _NoBankAppState extends State<NoBankApp> {
     _router.dispose();
     _settings.dispose();
     _bank.dispose();
+    _pix.dispose();
     _session.dispose();
     super.dispose();
   }
@@ -58,6 +62,7 @@ class _NoBankAppState extends State<NoBankApp> {
         ChangeNotifierProvider.value(value: _session),
         ChangeNotifierProvider.value(value: _settings),
         ChangeNotifierProvider.value(value: _bank),
+        ChangeNotifierProvider.value(value: _pix),
         Provider.value(value: _dependencies.bankRepository),
       ],
       child: Consumer<SettingsController>(

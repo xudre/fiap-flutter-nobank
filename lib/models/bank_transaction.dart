@@ -1,3 +1,5 @@
+import '../utils/date_formatter.dart';
+
 enum TransactionKind { income, expense }
 
 class BankTransaction {
@@ -21,14 +23,7 @@ class BankTransaction {
 
   double get amount => amountCents / 100;
 
-  String get dateLabel {
-    final local = occurredAt.toLocal();
-    final day = local.day.toString().padLeft(2, '0');
-    final month = local.month.toString().padLeft(2, '0');
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '$day/$month, $hour:$minute';
-  }
+  String get dateLabel => formatTransactionDate(occurredAt);
 
   factory BankTransaction.fromJson(Map<String, dynamic> json) {
     return BankTransaction(

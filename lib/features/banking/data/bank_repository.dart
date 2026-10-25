@@ -7,18 +7,13 @@ import '../../../models/bank_transaction.dart';
 import '../../pix/domain/pix_draft.dart';
 import '../../pix/domain/pix_receipt.dart';
 import '../domain/bank_snapshot.dart';
+import '../domain/bank_gateway.dart';
+import '../../pix/domain/pix_outcome_unknown.dart';
 import 'bank_api_data_source.dart';
 
-class PixOutcomeUnknown implements Exception {
-  const PixOutcomeUnknown(this.cause);
+export '../../pix/domain/pix_outcome_unknown.dart';
 
-  final Object cause;
-
-  @override
-  String toString() => 'O resultado da operação ainda não foi confirmado.';
-}
-
-class BankRepository {
+class BankRepository implements BankGateway {
   BankRepository(this._api, this._cache);
 
   static const _snapshotKey = 'bank_snapshot_v1';
@@ -27,6 +22,7 @@ class BankRepository {
   final BankApiDataSource _api;
   final CacheStore _cache;
 
+  @override
   Future<DataResult<BankSnapshot>> loadSnapshot() async {
     try {
       final results = await Future.wait([
@@ -75,6 +71,7 @@ class BankRepository {
     }
   }
 
+  @override
   Future<BankTransaction> getTransaction(String id) async {
     try {
       return BankTransaction.fromJson(await _api.fetchTransaction(id));
@@ -85,6 +82,7 @@ class BankRepository {
     }
   }
 
+  @override
   Future<PixReceipt> sendPix(PixDraft draft) async {
     final idempotencyKey = draft.idempotencyKey;
     if (idempotencyKey == null) {
@@ -113,6 +111,7 @@ class BankRepository {
     return receipt;
   }
 
+  @override
   Future<PixReceipt> getReceipt(String transactionId) async {
     try {
       final receipt = PixReceipt.fromJson(

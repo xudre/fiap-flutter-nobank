@@ -7,7 +7,7 @@ import '../../../shared/widgets/nobank_page_frame.dart';
 import '../../../theme/nobank_tokens.dart';
 import '../../../utils/currency_formatter.dart';
 import '../../banking/application/bank_controller.dart';
-import '../../banking/data/bank_repository.dart';
+import '../application/pix_controller.dart';
 import '../domain/pix_draft.dart';
 
 class PixProcessingPage extends StatefulWidget {
@@ -27,22 +27,17 @@ class _PixProcessingPageState extends State<PixProcessingPage> {
   }
 
   Future<void> _send() async {
-    try {
-      final receipt = await context.read<BankRepository>().sendPix(
-        widget.draft,
-      );
-      if (!mounted) return;
+    final controller = context.read<PixController>();
+    final receipt = await controller.send(widget.draft);
+    if (!mounted) return;
+    if (receipt != null) {
       await context.read<BankController>().load();
       if (!mounted) return;
       context.goNamed(
         AppRoutes.pixSuccess,
         pathParameters: {'transactionId': receipt.transactionId},
       );
-    } on PixOutcomeUnknown {
-      // Mantém a composição de processamento, sem declarar uma rejeição.
-      // A interface de resultado incerto fica fora desta implementação.
-    } catch (_) {
-      if (!mounted) return;
+    } else if (controller.state == PixSendState.rejected) {
       context.goNamed(AppRoutes.pixFailure, extra: widget.draft);
     }
   }

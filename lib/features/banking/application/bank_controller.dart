@@ -7,7 +7,10 @@ import '../domain/bank_gateway.dart';
 enum BankLoadState { loading, ready, error }
 
 class BankController extends ChangeNotifier {
-  BankController(this._repository);
+  BankController(this._repository, {this.onIncoming});
+  final Future<void> Function(BankTransaction)? onIncoming;
+  final Set<String> _knownIds = {};
+  bool _loadedOnce = false;
 
   final BankGateway _repository;
 
@@ -29,10 +32,29 @@ class BankController extends ChangeNotifier {
     notifyListeners();
     try {
       final result = await _repository.loadSnapshot();
+      final incoming = _loadedOnce && !result.isStale
+          ? result.data.transactions
+                .where(
+                  (item) =>
+                      !_knownIds.contains(item.id) &&
+                      item.kind == TransactionKind.income &&
+                      item.category == 'Pix',
+                )
+                .toList()
+          : <BankTransaction>[];
+      _knownIds.addAll(result.data.transactions.map((item) => item.id));
+      _loadedOnce = true;
       _account = result.data.account;
       _transactions = result.data.transactions;
       _isStale = result.isStale;
       _state = BankLoadState.ready;
+      for (final item in incoming) {
+        try {
+          await onIncoming?.call(item);
+        } catch (_) {
+          // Uma entrega opcional não invalida o snapshot confirmado.
+        }
+      }
     } catch (_) {
       _state = BankLoadState.error;
       _errorMessage = 'Não foi possível carregar os dados da conta.';

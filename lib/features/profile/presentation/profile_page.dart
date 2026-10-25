@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routing/app_router.dart';
 import '../../../theme/nobank_tokens.dart';
+import '../../notifications/application/notifications_controller.dart';
 import '../../auth/application/session_controller.dart';
 import '../../settings/application/settings_controller.dart';
 
@@ -83,16 +84,19 @@ class ProfilePage extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 1),
-                    const _SettingsRow(
-                      icon: Icons.notifications_none_rounded,
-                      title: 'Notificações',
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _NotificationBadge(),
-                          SizedBox(width: 8),
-                          Icon(Icons.chevron_right_rounded),
-                        ],
+                    InkWell(
+                      onTap: () => context.goNamed(AppRoutes.notifications),
+                      child: const _SettingsRow(
+                        icon: Icons.notifications_none_rounded,
+                        title: 'Notificações',
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _NotificationBadge(),
+                            SizedBox(width: 8),
+                            Icon(Icons.chevron_right_rounded),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -224,8 +228,10 @@ class _NotificationBadge extends StatelessWidget {
         color: NoBankTokens.primary,
         borderRadius: BorderRadius.circular(NoBankTokens.pillRadius),
       ),
-      child: const Text(
-        '3',
+      child: Text(
+        context
+            .select<NotificationsController, int>((state) => state.unreadCount)
+            .toString(),
         style: TextStyle(
           color: Colors.white,
           fontSize: 11,

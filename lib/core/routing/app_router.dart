@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/session_controller.dart';
+import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/signup_page.dart';
 import '../../features/home/presentation/nobank_shell.dart';
@@ -14,6 +15,7 @@ import '../../features/pix/presentation/pix_result_page.dart';
 import '../../features/transactions/presentation/transaction_detail_page.dart';
 
 abstract final class AppRoutes {
+  static const notifications = 'notifications';
   static const login = 'login';
   static const signup = 'signup';
   static const home = 'home';
@@ -29,8 +31,12 @@ abstract final class AppRoutes {
   static const pixReceipt = 'pix-receipt';
 }
 
-GoRouter createRouter(SessionController session) {
+GoRouter createRouter(
+  SessionController session, {
+  GlobalKey<NavigatorState>? navigatorKey,
+}) {
   return GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: '/login',
     refreshListenable: session,
     redirect: (context, state) {
@@ -59,6 +65,11 @@ GoRouter createRouter(SessionController session) {
     },
     errorBuilder: (context, state) => _RouteErrorPage(error: state.error),
     routes: [
+      GoRoute(
+        path: '/notificacoes',
+        name: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsPage(),
+      ),
       GoRoute(
         path: '/login',
         name: AppRoutes.login,

@@ -9,6 +9,7 @@ final _state = MockBankState();
 
 Future<void> main(List<String> arguments) async {
   final router = Router()
+    ..post('/v1/testing/incoming', _incoming)
     ..get('/v1/account', _account)
     ..get('/v1/transactions', _transactions)
     ..get('/v1/transactions/<id>', _transaction)
@@ -31,6 +32,32 @@ Future<void> main(List<String> arguments) async {
   stdout.writeln(
     'NoBank mock API em http://${server.address.host}:${server.port}',
   );
+}
+
+Future<Response> _incoming(Request request) async {
+  final body = Map<String, dynamic>.from(
+    jsonDecode(await request.readAsString()) as Map,
+  );
+  final cents = body['amountCents'];
+  if (cents is! int || cents <= 0) {
+    return _json({
+      'message': 'Informe amountCents inteiro e positivo.',
+    }, status: 400);
+  }
+  _state.sequence += 1;
+  final id = '${_state._instanceId}-INCOMING-${_state.sequence}';
+  _state.balanceCents += cents;
+  final item = {
+    'id': id,
+    'title': 'Pix recebido de João Silva',
+    'category': 'Pix',
+    'occurredAt': DateTime.now().toUtc().toIso8601String(),
+    'amountCents': cents,
+    'kind': 'income',
+    'receiptId': null,
+  };
+  _state.transactions.insert(0, item);
+  return _json(item, status: 201);
 }
 
 Future<Response> _account(Request request) async {

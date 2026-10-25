@@ -48,7 +48,7 @@ class NoBankShell extends StatelessWidget {
               title: const NoBankLogo(),
               actions: [
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () => context.goNamed(AppRoutes.notifications),
                   tooltip: 'Notificações',
                   icon: const Icon(Icons.notifications_none_rounded, size: 20),
                 ),

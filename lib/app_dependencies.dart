@@ -1,4 +1,7 @@
+import 'features/cards/data/card_repository.dart';
 import 'core/storage/cache_store.dart';
+import 'features/notifications/domain/notification_service.dart';
+import 'features/notifications/data/browser_notification_service.dart';
 import 'core/storage/preferences_store.dart';
 import 'features/banking/data/bank_api_data_source.dart';
 import 'features/banking/data/bank_repository.dart';
@@ -11,6 +14,9 @@ class AppDependencies {
     required this.initiallyAuthenticated,
     required this.initiallyDark,
     required this.initiallyHideBalance,
+    this.cache,
+    this.initiallyCardFrozen = false,
+    this.notificationService = const SilentNotificationService(),
   });
 
   final PreferencesStore preferences;
@@ -18,6 +24,9 @@ class AppDependencies {
   final bool initiallyAuthenticated;
   final bool initiallyDark;
   final bool initiallyHideBalance;
+  final CacheStore? cache;
+  final bool initiallyCardFrozen;
+  final NotificationService notificationService;
 
   static Future<AppDependencies> production() async {
     final preferences = SharedPreferencesStore();
@@ -25,6 +34,9 @@ class AppDependencies {
     final scenario = Uri.base.queryParameters['scenario'];
     return AppDependencies(
       preferences: preferences,
+      cache: cache,
+      notificationService: createNotificationService(),
+      initiallyCardFrozen: await CardRepository(preferences).loadFrozen(),
       bankRepository: BankRepository(
         DioBankApiDataSource(scenario: scenario),
         cache,
@@ -40,6 +52,7 @@ class AppDependencies {
     final preferences = MemoryPreferencesStore();
     return AppDependencies(
       preferences: preferences,
+      cache: MemoryCacheStore(),
       bankRepository: BankRepository(
         MemoryBankApiDataSource(delay: delay),
         MemoryCacheStore(),

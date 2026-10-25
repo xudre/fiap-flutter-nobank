@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../features/cards/application/card_controller.dart';
+import '../../features/cards/presentation/frozen_card.dart';
 
 import '../../theme/nobank_tokens.dart';
 
@@ -20,6 +23,10 @@ class _VirtualCardState extends State<VirtualCard> {
 
   @override
   Widget build(BuildContext context) {
+    final frozen = context.select<CardController?, bool>(
+      (state) => state?.frozen ?? false,
+    );
+    if (frozen) return const FrozenCard();
     final cardNumber = _showSensitiveData
         ? '5421 8204 7346 4519'
         : '•••• •••• •••• 4519';

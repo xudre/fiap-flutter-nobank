@@ -8,7 +8,8 @@ import '../domain/pix_rules.dart';
 enum PixSendState { idle, sending, completed, rejected, unknown }
 
 class PixController extends ChangeNotifier {
-  PixController(this._bank);
+  PixController(this._bank, {this.onResult});
+  final Future<void> Function(PixDraft, PixSendState, PixReceipt?)? onResult;
   final BankGateway _bank;
   PixSendState _state = PixSendState.idle;
   Future<PixReceipt?>? _pending;
@@ -44,8 +45,14 @@ class PixController extends ChangeNotifier {
     } catch (_) {
       _state = PixSendState.rejected;
     } finally {
-      _pending = null;
       _publish();
+    }
+    try {
+      await onResult?.call(draft, _state, _receipt);
+    } catch (_) {
+      // Uma falha de notificação não altera o resultado financeiro simulado.
+    } finally {
+      _pending = null;
     }
     return _receipt;
   }

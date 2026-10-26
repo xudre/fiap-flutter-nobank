@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'core/observability/app_telemetry.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -49,7 +51,7 @@ class _NoBankAppState extends State<NoBankApp> {
     _session = SessionController(
       _dependencies.preferences,
       initiallyAuthenticated: _dependencies.initiallyAuthenticated,
-    );
+    )..addListener(_trackSession);
     _settings = SettingsController(
       _dependencies.preferences,
       initiallyDark: _dependencies.initiallyDark,
@@ -76,6 +78,13 @@ class _NoBankAppState extends State<NoBankApp> {
     _pix = PixController(
       _dependencies.bankRepository,
       onResult: (draft, state, receipt) async {
+        final event = switch (state) {
+          PixSendState.completed => AppEvent.pixCompleted,
+          PixSendState.rejected => AppEvent.pixRejected,
+          PixSendState.unknown => AppEvent.pixUnknown,
+          _ => null,
+        };
+        if (event != null) await _dependencies.telemetry.event(event);
         if (state != PixSendState.completed && state != PixSendState.rejected) {
           return;
         }
@@ -93,6 +102,14 @@ class _NoBankAppState extends State<NoBankApp> {
       },
     );
     _router = createRouter(_session, navigatorKey: _navigatorKey);
+  }
+
+  void _trackSession() {
+    unawaited(
+      _dependencies.telemetry.event(
+        _session.isAuthenticated ? AppEvent.loginSucceeded : AppEvent.logout,
+      ),
+    );
   }
 
   @override

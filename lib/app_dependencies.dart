@@ -1,3 +1,4 @@
+import 'core/observability/app_telemetry.dart';
 import 'core/config/app_config.dart';
 import 'core/storage/namespaced_preferences_store.dart';
 import 'features/cards/data/card_repository.dart';
@@ -17,6 +18,7 @@ class AppDependencies {
     required this.initiallyDark,
     required this.initiallyHideBalance,
     this.cache,
+    this.telemetry = const DisabledTelemetry(),
     this.initiallyCardFrozen = false,
     this.notificationService = const SilentNotificationService(),
   });
@@ -27,10 +29,14 @@ class AppDependencies {
   final bool initiallyDark;
   final bool initiallyHideBalance;
   final CacheStore? cache;
+  final AppTelemetry telemetry;
   final bool initiallyCardFrozen;
   final NotificationService notificationService;
 
-  static Future<AppDependencies> production({AppConfig? config}) async {
+  static Future<AppDependencies> production({
+    AppConfig? config,
+    AppTelemetry telemetry = const DisabledTelemetry(),
+  }) async {
     final settings = config ?? AppConfig.fromEnvironment();
     settings.validate();
     final preferences = NamespacedPreferencesStore(
@@ -44,6 +50,7 @@ class AppDependencies {
     return AppDependencies(
       preferences: preferences,
       cache: cache,
+      telemetry: telemetry,
       notificationService: createNotificationService(),
       initiallyCardFrozen: await CardRepository(preferences).loadFrozen(),
       bankRepository: BankRepository(

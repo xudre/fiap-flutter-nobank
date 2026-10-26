@@ -1,0 +1,4 @@
+storePassword=SUBSTITUA_LOCALMENTE
+keyPassword=SUBSTITUA_LOCALMENTE
+keyAlias=upload
+storeFile=C:/caminho-local/nobank-upload.jks

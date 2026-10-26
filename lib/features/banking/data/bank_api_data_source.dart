@@ -24,7 +24,7 @@ class DioBankApiDataSource implements BankApiDataSource {
                  sendTimeout: const Duration(seconds: 4),
                  headers: {
                    'Accept': 'application/json',
-                   'X-NoBank-Client': 'web-chapter-6',
+                   'X-NoBank-Client': 'nobank_app',
                    'X-Debug-Scenario': ?scenario,
                  },
                ),

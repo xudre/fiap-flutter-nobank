@@ -1,0 +1,6 @@
+{
+  "APP_ENV": "prod",
+  "API_BASE_URL": "https://api.example.invalid/v1",
+  "ENABLE_TEST_SCENARIOS": "false",
+  "ENABLE_TELEMETRY": "false"
+}

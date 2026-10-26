@@ -10,9 +10,9 @@ class HiveCacheStore implements CacheStore {
 
   final Box<String> _box;
 
-  static Future<HiveCacheStore> open() async {
+  static Future<HiveCacheStore> open({String namespace = 'dev'}) async {
     await Hive.initFlutter();
-    final box = await Hive.openBox<String>('nobank_cache');
+    final box = await Hive.openBox<String>('nobank_cache_$namespace');
     return HiveCacheStore._(box);
   }
 

@@ -1,3 +1,5 @@
+import 'core/config/app_config.dart';
+import 'core/storage/namespaced_preferences_store.dart';
 import 'features/cards/data/card_repository.dart';
 import 'core/storage/cache_store.dart';
 import 'features/notifications/domain/notification_service.dart';
@@ -28,17 +30,24 @@ class AppDependencies {
   final bool initiallyCardFrozen;
   final NotificationService notificationService;
 
-  static Future<AppDependencies> production() async {
-    final preferences = SharedPreferencesStore();
-    final cache = await HiveCacheStore.open();
-    final scenario = Uri.base.queryParameters['scenario'];
+  static Future<AppDependencies> production({AppConfig? config}) async {
+    final settings = config ?? AppConfig.fromEnvironment();
+    settings.validate();
+    final preferences = NamespacedPreferencesStore(
+      SharedPreferencesStore(),
+      settings.storageNamespace,
+    );
+    final cache = await HiveCacheStore.open(
+      namespace: settings.storageNamespace,
+    );
+    final scenario = settings.scenarioFor(Uri.base);
     return AppDependencies(
       preferences: preferences,
       cache: cache,
       notificationService: createNotificationService(),
       initiallyCardFrozen: await CardRepository(preferences).loadFrozen(),
       bankRepository: BankRepository(
-        DioBankApiDataSource(scenario: scenario),
+        DioBankApiDataSource(baseUrl: settings.apiBaseUrl, scenario: scenario),
         cache,
       ),
       initiallyAuthenticated:

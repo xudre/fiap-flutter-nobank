@@ -59,22 +59,35 @@ android {
     }
 }
 
-// O bloqueio é aplicado às tarefas da variante, sem impedir debug ou IDE sync.
-tasks.configureEach {
-    if (name.startsWith("validateSigning") && name.endsWith("Release")) {
-        doFirst {
+// A validação própria também alcança variantes sem assinatura pronta.
+for (variant in listOf("Dev", "Homolog", "Prod")) {
+    val releaseGuard = tasks.register(
+        "validate${variant}ReleaseConfiguration"
+    ) {
+        doLast {
             check(signingFile.exists()) {
-                "Configure android/key.properties antes do release."
+                "Configure android/key.properties."
             }
-            check(listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
-                .all { !signingProperties.getProperty(it).isNullOrBlank() }) {
-                "A configuração de assinatura está incompleta."
-            }
-            if (name.contains("Prod")) {
+            val keys = listOf("keyAlias", "keyPassword",
+                "storeFile", "storePassword")
+            check(keys.all {
+                !signingProperties.getProperty(it).isNullOrBlank()
+            }) { "Complete as propriedades de assinatura." }
+            val path = signingProperties.getProperty("storeFile")
+            check(file(path).isFile) { "Keystore não encontrado." }
+            if (variant == "Prod") {
                 check(!distributionId.startsWith("com.example.")) {
-                    "Defina nobankApplicationId com um identificador sob seu controle."
+                    "Defina nobankApplicationId para prod."
                 }
             }
+        }
+    }
+    tasks.configureEach {
+        val artifactTask = listOf(
+            "assemble", "bundle", "package", "validateSigning"
+        ).any { name.startsWith(it) }
+        if (artifactTask && name.contains("${variant}Release")) {
+            dependsOn(releaseGuard)
         }
     }
 }

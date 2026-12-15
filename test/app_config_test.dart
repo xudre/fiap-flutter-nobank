@@ -76,4 +76,29 @@ void main() {
     await homolog.writeBool('session_authenticated', false);
     expect(await dev.readBool('session_authenticated'), isTrue);
   });
+  test('a consulta de cenário precede a rota Web', () {
+    final dev = config(
+      AppEnvironment.dev,
+      'http://localhost:8080/v1',
+      scenarios: true,
+    );
+    expect(
+      dev.scenarioFor(Uri.parse('http://localhost/?scenario=offline#/home')),
+      'offline',
+    );
+    expect(
+      dev.scenarioFor(Uri.parse('http://localhost/#/home?scenario=offline')),
+      isNull,
+    );
+  });
+  test('homolog rejeita HTTP e aceita uma URL HTTPS sem testar a rede', () {
+    expect(
+      () => config(AppEnvironment.homolog, 'http://api.test/v1').validate(),
+      throwsStateError,
+    );
+    config(
+      AppEnvironment.homolog,
+      'https://api.test/v1',
+    ).validate(nativeFlavor: 'homolog');
+  });
 }

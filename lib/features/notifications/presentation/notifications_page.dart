@@ -111,6 +111,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       context.goNamed(
                         AppRoutes.transactionDetail,
                         pathParameters: {'transactionId': id},
+                        queryParameters: const {'origem': 'notificacoes'},
                       );
                     }
                   },

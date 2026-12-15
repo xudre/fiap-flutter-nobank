@@ -81,7 +81,16 @@ class TransactionDetailHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            onPressed: () => context.goNamed(AppRoutes.transactions),
+            onPressed: () {
+              final origin = GoRouterState.of(
+                context,
+              ).uri.queryParameters['origem'];
+              context.goNamed(
+                origin == 'notificacoes'
+                    ? AppRoutes.notifications
+                    : AppRoutes.transactions,
+              );
+            },
             tooltip: 'Voltar',
             icon: const Icon(Icons.arrow_back_rounded),
           ),

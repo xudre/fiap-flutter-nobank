@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/storage/preferences_store.dart';
 import '../domain/notification_service.dart';
@@ -36,7 +37,9 @@ class _NotificationPermissionGateState
       builder: (dialogContext) => AlertDialog(
         title: const Text('Receber notificações?'),
         content: const Text(
-          'Ative os avisos do navegador para acompanhar os eventos de Pix.',
+          kIsWeb
+              ? 'Ative os avisos do navegador para acompanhar os eventos de Pix.'
+              : 'Ative os avisos do dispositivo para acompanhar os eventos de Pix.',
         ),
         actions: [
           TextButton(

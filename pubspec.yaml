@@ -15,6 +15,7 @@ dependencies:
   hive_ce_flutter: ^2.3.4
   provider: ^6.1.5+1
   shared_preferences: ^2.5.5
+  flutter_local_notifications: 22.3.3
 
 dev_dependencies:
   integration_test:

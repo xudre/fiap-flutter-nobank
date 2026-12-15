@@ -4,7 +4,7 @@ import 'core/storage/namespaced_preferences_store.dart';
 import 'features/cards/data/card_repository.dart';
 import 'core/storage/cache_store.dart';
 import 'features/notifications/domain/notification_service.dart';
-import 'features/notifications/data/browser_notification_service.dart';
+import 'features/notifications/data/platform_notification_service.dart';
 import 'core/storage/preferences_store.dart';
 import 'features/banking/data/bank_api_data_source.dart';
 import 'features/banking/data/bank_repository.dart';
@@ -51,7 +51,7 @@ class AppDependencies {
       preferences: preferences,
       cache: cache,
       telemetry: telemetry,
-      notificationService: createNotificationService(),
+      notificationService: await createPlatformNotificationService(),
       initiallyCardFrozen: await CardRepository(preferences).loadFrozen(),
       bankRepository: BankRepository(
         DioBankApiDataSource(baseUrl: settings.apiBaseUrl, scenario: scenario),

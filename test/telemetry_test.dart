@@ -48,4 +48,12 @@ void main() {
     expect(sink.events, [AppEvent.pixCompleted]);
     expect(sink.failures, isEmpty);
   });
+  test('o diagnóstico local fica restrito a dev', () async {
+    for (final env in [AppEnvironment.homolog, AppEnvironment.prod]) {
+      final result = await createTelemetry(
+        AppConfig(environment: env, apiBaseUrl: 'https://api.test/v1'),
+      );
+      expect(result, isA<DisabledTelemetry>());
+    }
+  });
 }
